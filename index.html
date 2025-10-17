@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ares C2 - Command and Control System</title>
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU&apikey=e6243c40-8532-49c2-9743-2223c5145525"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="battle-space">
+        <div id="top-toolbar">
+            <div class="toolbar-left">
+                <img src="assets/logo.png" alt="Ares C2" class="logo" onerror="this.style.display='none'">
+                <h1><i class="fa-solid fa-tower-broadcast"></i> ARES C2</h1>
+            </div>
+            <div class="toolbar-center">
+                <div class="stats-display">
+                    <div class="stat-item">
+                        <i class="fa-solid fa-users"></i>
+                        <span id="total-platoons">0</span> Platoons
+                    </div>
+                    <div class="stat-item">
+                        <i class="fa-solid fa-user-group"></i>
+                        <span id="total-squads">0</span> Squadrons
+                    </div>
+                    <div class="stat-item">
+                        <i class="fa-solid fa-circle-check" style="color: #2ecc71;"></i>
+                        <span id="active-squads">0</span> Activated
+                    </div>
+                </div>
+            </div>
+            <div class="toolbar-right">
+                <button id="filter-btn" title="Filter"><i class="fa-solid fa-filter"></i></button>
+                <button id="export-btn" title="Export"><i class="fa-solid fa-download"></i></button>
+                <button id="import-btn" title="Import"><i class="fa-solid fa-upload"></i></button>
+                <button id="clear-all-btn" title="Clear All"><i class="fa-solid fa-trash"></i></button>
+            </div>
+        </div>
+
+        <div id="map-panel">
+            <div id="map"></div>
+            <div id="map-legend">
+                <h4><i class="fa-solid fa-list"></i> Caption</h4>
+                <div class="legend-item">
+                    <i class="fa-solid fa-user-group" style="color: #0095b6;"></i> Infantry
+                </div>
+                <div class="legend-item">
+                    <i class="fa-solid fa-shield" style="color: #ff6b6b;"></i> Armored
+                </div>
+                <div class="legend-item">
+                    <i class="fa-solid fa-burst" style="color: #ffa500;"></i> Artillery
+                </div>
+                <div class="legend-item">
+                    <i class="fa-solid fa-helicopter" style="color: #9b59b6;"></i> Drone
+                </div>
+                <div class="legend-item">
+                    <i class="fa-solid fa-binoculars" style="color: #3498db;"></i> Recon
+                </div>
+                <div class="legend-item">
+                    <i class="fa-solid fa-truck-medical" style="color: #2ecc71;"></i> Support
+                </div>
+            </div>
+        </div>
+
+        <div id="control-panel">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-sitemap"></i> ORBAT (Order of Battle)</h3>
+            </div>
+            <div id="orbat-controls">
+                <button id="add-platoon-btn"><i class="fa-solid fa-plus"></i> New Platoon</button>
+                <div class="unit-type-selector">
+                    <label>Type of Unit:</label>
+                    <select id="unit-type-select">
+                        <option value="INFANTRY">Infantry</option>
+                        <option value="ARMOR">Armored</option>
+                        <option value="ARTILLERY">Artillery</option>
+                        <option value="DRONE">Drone</option>
+                        <option value="RECON">Recon</option>
+                        <option value="SUPPORT">Support</option>
+                    </select>
+                </div>
+            </div>
+            <div id="platoon-list">
+            </div>
+        </div>
+
+        <div id="log-panel">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Battle Log</h3>
+                <button id="clear-log-btn" title="Clean log"><i class="fa-solid fa-broom"></i></button>
+            </div>
+            <div id="log-entries">
+            </div>
+        </div>
+    </div>
+
+    <div id="context-menu" class="hidden">
+        <div class="context-menu-header"></div>
+        <ul>
+            <li data-action="move"><i class="fa-solid fa-route"></i> Move</li>
+            <li data-action="status"><i class="fa-solid fa-flag"></i> Change status</li>
+            <li data-action="delete"><i class="fa-solid fa-trash-can"></i> Remove Unit</li>
+        </ul>
+    </div>
+
+    <div id="filter-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-filter"></i> View Filters</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4>Type of Unit:</h4>
+                <label><input type="checkbox" class="filter-type" value="INFANTRY" checked> Infantry</label>
+                <label><input type="checkbox" class="filter-type" value="ARMOR" checked> Armored</label>
+                <label><input type="checkbox" class="filter-type" value="ARTILLERY" checked> Artillery</label>
+                <label><input type="checkbox" class="filter-type" value="DRONE" checked> Drone</label>
+                <label><input type="checkbox" class="filter-type" value="RECON" checked> Recon</label>
+                <label><input type="checkbox" class="filter-type" value="SUPPORT" checked> Support</label>
+
+                <h4>Status:</h4>
+                <label><input type="checkbox" class="filter-status" value="ACTIVE" checked> Active</label>
+                <label><input type="checkbox" class="filter-status" value="MOVING" checked> On the move</label>
+                <label><input type="checkbox" class="filter-status" value="COMBAT" checked> In combat</label>
+                <label><input type="checkbox" class="filter-status" value="WOUNDED" checked> Wounded</label>
+                <label><input type="checkbox" class="filter-status" value="KIA" checked> KIA</label>
+                <label><input type="checkbox" class="filter-status" value="STANDBY" checked> On hold</label>
+            </div>
+            <div class="modal-footer">
+                <button id="apply-filters-btn">Apply filters</button>
+                <button id="reset-filters-btn">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/fullCode.js"></script>
+</body>
+
+</html>
